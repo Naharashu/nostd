@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <initializer_list>
 #include <memory>
 #include <new>
 #include <ranges>
@@ -44,6 +45,27 @@ namespace nostd {
         public:
         small_vector() noexcept : data_(inline_buf()), size_(0), capacity_(N) {}
 
+
+        small_vector(small_vector& v) {
+            for(auto &x : v) {
+                push_back(x);
+            }
+        }
+
+        small_vector(T* v, size_t s) {
+            for(size_t i = 0;i<s;i++) {
+                push_back(v[i]);
+            }
+        }
+
+        small_vector(std::initializer_list<T> l) {
+            for(auto& x : l) {
+                push_back(x);
+            }
+        }
+
+
+
         void push_back(const T& v) {
             emplace_back(v);
         }
@@ -66,6 +88,36 @@ namespace nostd {
         const T& at(std::size_t i) const {
             if (i >= size_) throw std::out_of_range("small_vector::at");
             return data_[i];
+        }
+
+        T* erase(const T* pos) {
+            size_t index = pos - begin();
+
+            for (size_t i = index; i + 1 < size_; ++i) {
+                data_[i] = std::move(data_[i + 1]);
+            }
+
+            data_[--size_].~T();
+
+            return begin() + index;
+        }
+
+        T* erase(const T* first, const T* last) {
+            size_t start = first - begin();
+            size_t finish = last - begin();
+            size_t count = finish - start;
+
+            if (count == 0)
+                return begin() + start;
+
+            for (size_t i = start; i + count < size_; ++i) {
+                data_[i] = std::move(data_[i + count]);
+            }
+
+            for (size_t i = 0; i < count; ++i)
+                data_[--size_].~T();
+
+            return begin() + start;
         }
 
         T& front() { return at(0); }

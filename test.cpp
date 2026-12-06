@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "small_vector"
+#include <nostd/small_vector>
 
 
 int main() {
@@ -9,9 +9,13 @@ int main() {
     v.push_back(2);
     v.push_back(3);
 
+    nostd::small_vector<int, 4> vx{1,2,3,4};
+
     for(auto &x : v) {
         std::cout << x << '\n';
     }
+
+    std:std::string s;
 
     return 0;
 }
