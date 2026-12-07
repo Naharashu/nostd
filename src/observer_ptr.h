@@ -1,6 +1,4 @@
-#ifndef NOSTD_OBSERVER_PTR
-#define NOSTD_OBSERVER_PTR
-
+#pragma once 
 #include <cstddef>
 #include <memory>
 #include <type_traits>
@@ -81,5 +79,3 @@ namespace nostd {
     }
 
 }
-
-#endif

@@ -1,6 +1,4 @@
-#ifndef NOSTD_SMALL_VECTOR
-#define  NOSTD_SMALL_VECTOR
-
+#pragma once 
 
 
 #include <algorithm>
@@ -8,21 +6,23 @@
 #include <initializer_list>
 #include <memory>
 #include <new>
-#include <ranges>
 #include <stdexcept>
 #include <utility>
 
-[[noreturn]] inline void unreachable() {
-#if defined(_MSC_VER)
-    __assume(false);
-#elif defined(__GNUC__) || defined(__clang__)
-    __builtin_unreachable();
-#endif
-}
+#include <new>
+
+class OutOfMemory : public std::bad_alloc {
+    std::string err;
+public:
+    OutOfMemory(const std::string& s) : err(s) {}
+    const char* what() const noexcept override {
+        return err.c_str();
+    }
+};
 
 namespace nostd {
     template<typename T, size_t N>
-    class small_vector {
+    class static_vector {
         T* data_;
         size_t size_;
         size_t capacity_;
@@ -32,33 +32,25 @@ namespace nostd {
             return std::launder(reinterpret_cast<T*>(inline_));
         }
 
-        bool is_inline() const noexcept {
-           return data_ == std::launder(reinterpret_cast<const T*>(inline_));
-        }
-
-
-        void grow(size_t n_size) {
-            reserve(std::max(capacity_ * 2, n_size));
-        }
 
         
         public:
-        small_vector() noexcept : data_(inline_buf()), size_(0), capacity_(N) {}
+        static_vector() noexcept : data_(inline_buf()), size_(0), capacity_(N) {}
 
 
-        small_vector(small_vector& v) {
+        static_vector(static_vector& v) {
             for(auto &x : v) {
                 push_back(x);
             }
         }
 
-        small_vector(T* v, size_t s) {
+        static_vector(T* v, size_t s) {
             for(size_t i = 0;i<s;i++) {
                 push_back(v[i]);
             }
         }
 
-        small_vector(std::initializer_list<T> l) {
+        static_vector(std::initializer_list<T> l) {
             for(auto& x : l) {
                 push_back(x);
             }
@@ -82,11 +74,11 @@ namespace nostd {
         }
 
         T& at(std::size_t i) {
-            if (i >= size_) throw std::out_of_range("small_vector::at");
+            if (i >= size_) throw std::out_of_range("static_vector::at");
             return data_[i];
         }
         const T& at(std::size_t i) const {
-            if (i >= size_) throw std::out_of_range("small_vector::at");
+            if (i >= size_) throw std::out_of_range("static_vector::at");
             return data_[i];
         }
 
@@ -125,29 +117,7 @@ namespace nostd {
         T& back() { return at(size_ - 1); }
         const T& back() const { return at(size_ - 1); }
 
-        void shrink_to_fit() {
-            if (is_inline() || size_ == capacity_) return;
-            if (size_ <= N) {
-                T* old = data_;
-                std::uninitialized_move(old, old + size_, inline_buf());
-                std::destroy(old, old + size_);
-                ::operator delete(old, std::align_val_t{alignof(T)});
-                data_ = inline_buf();
-                capacity_ = N;
-            } else {
-                T* p = static_cast<T*>(::operator new(size_ * sizeof(T), std::align_val_t{alignof(T)}));
-                try {
-                    std::uninitialized_move(data_, data_ + size_, p);
-                } catch (...) {
-                    ::operator delete(p, std::align_val_t{alignof(T)});
-                    throw;
-                }
-                std::destroy(data_, data_ + size_);
-                ::operator delete(data_, std::align_val_t{alignof(T)});
-                data_ = p;
-                capacity_ = size_;
-            }
-        }
+        void shrink_to_fit() noexcept {}
 
         void resize(size_t new_size) {
             if(new_size < size_) {
@@ -155,7 +125,7 @@ namespace nostd {
                 size_ = new_size;
             }
             else if(new_size > size_) {
-                if(new_size>capacity_) grow(new_size);
+                if(new_size>capacity_) throw OutOfMemory("Out of static memory");
                 std::uninitialized_value_construct(data_ + size_, data_ + new_size);
                 size_ = new_size;
             }
@@ -163,23 +133,8 @@ namespace nostd {
 
         template <class... A>
         T& emplace_back(A&&... a) {
-            if (size_ == capacity_) {
-                std::size_t new_cap = std::max<std::size_t>(capacity_ * 2, size_ + 1);
-                T* p = static_cast<T*>(::operator new(new_cap * sizeof(T), std::align_val_t{alignof(T)}));
-                T* slot = ::new (static_cast<void*>(p + size_)) T(std::forward<A>(a)...);
-                try {
-                    std::uninitialized_move(data_, data_ + size_, p);
-                } catch (...) {
-                    std::destroy_at(slot);
-                    ::operator delete(p, std::align_val_t{alignof(T)});
-                    throw;
-                }
-                std::destroy(data_, data_ + size_);
-                if (!is_inline()) ::operator delete(data_, std::align_val_t{alignof(T)});
-                data_ = p;
-                capacity_ = new_cap;
-                ++size_;
-                return *slot;
+            if (size_ >= capacity_) {
+                throw OutOfMemory("Out of static memory");
             }
             T* slot = ::new (static_cast<void*>(data_ + size_)) T(std::forward<A>(a)...);
             ++size_;
@@ -201,19 +156,9 @@ namespace nostd {
         }
 
         void reserve(std::size_t n) {
-            if (n <= capacity_) return;
-            T* p = static_cast<T*>(::operator new(n * sizeof(T), std::align_val_t{alignof(T)}));
-            try {
-                std::uninitialized_move(data_, data_ + size_, p);
-            } catch (...) {
-                ::operator delete(p, std::align_val_t{alignof(T)});
-                throw;
+            if (n > N) {
+                throw OutOfMemory("Out of static memory");
             }
-            std::destroy(data_, data_ + size_);
-            if (!is_inline())
-                ::operator delete(data_, std::align_val_t{alignof(T)});
-            data_ = p;
-            capacity_ = n;
         }
 
         size_t size() const {
@@ -238,17 +183,13 @@ namespace nostd {
 
 
 
-        small_vector(const small_vector&) = delete;
-        small_vector& operator=(const small_vector&) = delete;
+        static_vector(const static_vector&) = delete;
+        static_vector& operator=(const static_vector&) = delete;
 
 
-        ~small_vector() {
+        ~static_vector() {
             std::destroy(data_, data_ + size_);
-            if(!is_inline()) {
-                ::operator delete(data_, std::align_val_t{alignof(T)});
-            }
         }
     };
 }
 
-#endif

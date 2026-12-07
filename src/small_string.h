@@ -1,7 +1,5 @@
-#ifndef NOSTD_SMALL_STRING
-#define NOSTD_SMALL_STRING
-
-#include "small_vector"
+#pragma once 
+#include "small_vector.h"
 #include <cstddef>
 #include <cstring>
 #include <ranges>
@@ -160,4 +158,3 @@ namespace nostd {
     };
 }
 
-#endif

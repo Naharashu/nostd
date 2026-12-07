@@ -1,5 +1,4 @@
-#ifndef NOSTD_FIXED_POINT_H
-#define NOSTD_FIXED_POINT_H
+#pragma once 
 
 #include <cstdint>
 #include <compare>
@@ -42,4 +41,3 @@ namespace nostd {
     };
 }
 
-#endif

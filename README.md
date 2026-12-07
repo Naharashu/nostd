@@ -14,4 +14,4 @@ NoSTD - is collection of proposed headers and parts of C++ standard library. Req
 
 [ ✅ ] <fixed_point> - floating point representation using scalar integers
 
-[] \<process>
+[ ✅ ] \<process> - run subprocess via single functions just like in Python

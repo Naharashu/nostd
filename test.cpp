@@ -1,6 +1,8 @@
+#include "src/process.h"
+#include "src/small_string.h"
 #include <iostream>
 
-#include <nostd/small_vector>
+#include "src/small_vector.h"
 
 
 int main() {
@@ -15,7 +17,11 @@ int main() {
         std::cout << x << '\n';
     }
 
-    std:std::string s;
+    nostd::process::run("echo", {"hello from C++ using process"});
+
+    nostd::small_string<12> s = "hi\n";
+
+    std::cout << s.c_str();
 
     return 0;
 }

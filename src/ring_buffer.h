@@ -1,6 +1,4 @@
-#ifndef NOSTD_RING_BUFFER_H
-#define NOSTD_RING_BUFFER_H
-
+#pragma once 
 #include <cstddef>
 #include <utility>
 
@@ -55,4 +53,3 @@ namespace nostd {
     };
 }
 
-#endif

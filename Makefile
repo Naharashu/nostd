@@ -5,7 +5,7 @@ INCDIR = $(PREFIX)/include/nostd
 
 install:
 	install -d $(INCDIR)
-	install -m 644 src/* $(INCDIR)/
+	install -m 644 src/*.h $(INCDIR)/
 
 uninstall:
 	rm -rf $(INCDIR)
