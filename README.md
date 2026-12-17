@@ -33,3 +33,33 @@ sudo make install
 
 > [!NOTE]
 > if you want to uninstall nostd, run `sudo uninstall`
+
+
+## Examples
+
+Here some code examples:
+
+1. **static_vector**
+
+```js
+#include <nostd/small_vector
+
+// ... in main:
+
+nostd::small_vector<int, 4> v;
+v.push_back(10);
+v.push_back(42);
+v.emplace_back(13);
+v.push_back(100); // Last allocated element that used inline memory
+
+v.push_back(1); // Reallocation to heap
+```
+
+2. **observer_ptr**
+
+```js
+#include <nosts/observer_ptr>
+
+// ... in main:
+
+nostd::observer_ptr<int> p = 
