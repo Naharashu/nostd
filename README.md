@@ -30,5 +30,6 @@ Secondly, just run make:
 sudo make install
 ```
 
+
 > [!NOTE]
-> if you want to install nostd, run `sudo uninstall`
+> if you want to uninstall nostd, run `sudo uninstall`
