@@ -62,4 +62,11 @@ v.push_back(1); // Reallocation to heap
 
 // ... in main:
 
-nostd::observer_ptr<int> p = 
+int* p = new int(42);
+
+nostd::observer_ptr<int> p(p); // it only watches 'p', it doesn't free it
+
+if(!p) {
+  throw std::runtime_error("error");
+}
+```
