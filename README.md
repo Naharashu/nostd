@@ -42,7 +42,7 @@ Here some code examples:
 1. **static_vector**
 
 ```js
-#include <nostd/small_vector
+#include <nostd/small_vector.h>
 
 // ... in main:
 
@@ -58,7 +58,7 @@ v.push_back(1); // Reallocation to heap
 2. **observer_ptr**
 
 ```js
-#include <nosts/observer_ptr>
+#include <nosts/observer_ptr.h>
 
 // ... in main:
 
@@ -69,4 +69,15 @@ nostd::observer_ptr<int> p(p); // it only watches 'p', it doesn't free it
 if(!p) {
   throw std::runtime_error("error");
 }
+```
+
+3. **ring_buffer**
+
+```js
+#included <nostd/ring_buffer.h>
+
+// ... in main:
+
+nostd::ring_buffer<int, 16> buf;
+buf.push(42); // FIFO buffer
 ```
