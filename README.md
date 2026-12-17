@@ -2,7 +2,7 @@ NoSTD - is collection of proposed headers and parts of C++ standard library. Req
 
 ## Roadmap
 
-[ ✅ ] <small_vector> - vector that uses small buffer with size of N, if it needs more than N bytes of memory it allocates from heap
+[ ✅ ] <small_vector> - vector that uses small buffer with size of N, if it needs more than N elements of memory it allocates from heap
 
 [ ✅ ] <static_vector> - vector with statically allocated buffer
 
@@ -15,3 +15,17 @@ NoSTD - is collection of proposed headers and parts of C++ standard library. Req
 [ ✅ ] <fixed_point> - floating point representation using scalar integers
 
 [ ✅ ] \<process> - run subprocess via single functions just like in Python
+
+## Installation 
+
+It's very simple! Firstly, clone the repository:
+
+```
+git clone https://github.com/Naharashu/nostd && cd nostd
+```
+
+Secondly, just run make:
+
+```
+sudo make install
+```
